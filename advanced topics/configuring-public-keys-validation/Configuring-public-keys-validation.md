@@ -14,7 +14,7 @@ By default the DataPeps SDK uses TOFU security model of public keys validation. 
 
 ## Trust policy configuration
 
-The client can define a custom trust policy that determines how to treat the key, no previous versions of which are in the local keys cache. For example the client can use a side-channel to verify such a key.
+The client can define a custom trust policy that determines how to treat the key, if there are no previous versions of the key in the local keys cache. For example the client can use a side-channel to verify such a key. See the [example](Trust-policy-configuration-example) that demonstrates the process of the trust policy configuration.
 
 ## Memory key cache configuration
 
