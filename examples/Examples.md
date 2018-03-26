@@ -22,6 +22,7 @@
 
 * __[Delegating access](Deleting-access-example)__ &mdash; [requesting](Delegated-access#requesting-delegated-access) and [resolving](Delegated-access#authorizing-delegated-access) delegated access to an [identity](Identity).
 
+
 ### Advanced topics
 
 #### [Configuring public keys validation](Configuring-public-keys-validation)
@@ -59,12 +60,12 @@ node <example-name>
 
 Exact commands to run the examples are given in the [examples' sections](#examples-list).
 
-## Running examples in a correct order
+## Running examples in the correct order
 
-All examples use the identities that should be registered with DataPeps. To achieve that run:
+All examples use the identities that should be registered with DataPeps. To achieve that run the [*Registration example*](Registration-example) before executing other examples:
 
 ```bash
-npm run example-registration
+node register-identity/register-identity.js
 ```
 
 in the examples directory before running other examples.
