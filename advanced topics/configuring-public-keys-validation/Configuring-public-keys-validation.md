@@ -21,3 +21,7 @@ The client can define a custom trust policy that determines how to treat the key
 ## Memory key cache configuration
 
 The client can define a memory key cache for public keys local storage and fetching.
+
+## Examples
+
+[Trust policy configuration](Trust-policy-configuration-example) &mdash; [configuring a custom trust policy](Configuring-public-keys-validation) that uses [two-channel authentication method](Configuring-public-keys-validation#anchor-validation-multi-channel) for received public keys validation.

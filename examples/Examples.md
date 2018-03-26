@@ -1,24 +1,32 @@
 ## Examples list
 
-### [Session](Session)
+### Concepts
+
+#### [Session](Session)
 
 * __[Session establishment](session-establishment-example)__ &mdash; an identity [logs in](Session#Session-establishment) and [out](Session#Logging-out).
 
-### [Identity](Identity)
+#### [Identity](Identity)
 
 * __[Identity's registration](Registration-example)__ &mdash; an identity [registration](Identity#Identity-registration).
 
 * __[Identities sharing graph creation](Identities-sharing-graph-example)__ &mdash; an identities [sharing graph](Identity#identities-sharing-graph) creation
 
-### [Resource](Resource)
+#### [Resource](Resource)
 
 * __[Sending a message](Sending-a-message-example)__ &mdash; [creating](Resource#creating-a-resource), [getting](Resource#getting-a-resource) and [using](Resource#using-a-resource) a resource.
 
 * __[Deleting a resource](Deleting-a-resource-example)__ &mdash; [deleting a resource](Resource#deleting-a-resource).
 
-### [Delegated access](Delegated-access)
+#### [Delegated access](Delegated-access)
 
 * __[Delegating access](Deleting-access-example)__ &mdash; [requesting](Delegated-access#requesting-delegated-access) and [resolving](Delegated-access#authorizing-delegated-access) delegated access to an [identity](Identity).
+
+### Advanced topics
+
+#### [Configuring public keys validation](Configuring-public-keys-validation)
+
+* __[Trust policy configuration](Trust-policy-configuration-example)__ &mdash; [configuring a custom trust policy](Configuring-public-keys-validation) that uses [two-channel authentication method](Configuring-public-keys-validation#anchor-validation-multi-channel) for received public keys validation.
 
 ## Running examples
 
