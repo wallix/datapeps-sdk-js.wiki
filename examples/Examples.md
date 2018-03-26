@@ -42,7 +42,7 @@ You need to take the following steps to run examples on your Linux machine:
 1. Create a new directory for DataPeps examples, change to it and run the following command to fetch examples code:
 
 ```bash
-wget https://gist.githubusercontent.com/SergeyShpak/0310f86effc65370f0301ea3a61de927/raw/ba8d60a51b724f80ca5ab355720e861df9b433fa/getting-examples.sh && chmod +x ./getting-examples.sh && ./getting-examples.sh
+git clone https://gist.github.com/0310f86effc65370f0301ea3a61de927.git get-examples && chmod +x ./get-examples/get-examples.sh && ./get-examples/get-examples.sh
 ```
 
 2. If not done yet export the DataPeps IP address environment variable:
