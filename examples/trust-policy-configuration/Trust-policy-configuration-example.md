@@ -1,4 +1,6 @@
+In this example the user configures the trust policy for public keys received from DataPeps; the details are described on [*Configuring public keys validation*](Configuring-public-keys-validation) page.
 
+Here the user uses a second channel to verify the authenticity of the received public key of the version one (see [this](Configuring-public-keys-validation#anchor-validation-multi-channel) for details). To confirm the key validity and allow the SDK to use it the user enters *yes* when prompted; to refuse the key the user enters any other answer.
 
 <details>
   <summary>
@@ -83,13 +85,15 @@ class TrustAskUser {
 
             // The user's input is consumed
             if (answer == "yes") {
+                console.log(this.session.login, " trusts ",
+                           pk.login, " public key")
                 accepted(true);
                 return;
             }
 
             // If the user's answer is not "yes"
-            console.log(
-                "Alice does not trust ", pk.login, " public key");
+            console.log(this.session.login, " does not trust ",
+                        pk.login, " public key");
             accepted(false);
         });
 
@@ -102,17 +106,7 @@ class TrustAskUser {
         });
     }
 
-    async trust(pk, mandate) {
-        // Trust is established using a "mandate"
-        if (pk.version != 1) {
-            await this.session.getPublicKey(mandate)
-            console.log("TrustByMandate", pk.login, pk.version,
-                Base64.encode(pk.sign), Base64.encode(pk.box),
-                " mandate by ", mandate);
-            Promise.resolve();
-            return;
-        }
-
+    async trust(pk) {
         // The key is not in the cache, so it must be verified
         await this.askUser(pk).then((isAccepted) => {
             if (isAccepted) {

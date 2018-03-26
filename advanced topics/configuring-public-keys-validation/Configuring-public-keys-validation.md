@@ -8,6 +8,8 @@ In DataPeps each [identity](Identity) has a chain of public keys associated with
 
 To validate a [fetched](Identity#public-keys-fetching) public key, the client traverses the chain of trust and verifies signatures validity. The trust policy that the client can [configure](#trust-policy-configuration) defines how the key with the version one is validated.
 
+<a name="anchor-validation-multi-channel">Normally, the client validates a public key with the version one using a multi-channel authentication method; e.g. the client checks the authenticity of the received key in a public key ledger.
+
 ## Configuration by default
 
 By default the DataPeps SDK uses TOFU security model of public keys validation. The user stores all the public keys received in the local in-memory key cache. If the requested key is already in the cache, the client uses it directly. If not, the client fetches the key from the server. If a previous version of the key is in the cache, the user validates the signatures in the chain of trust down to this version. If the key has not been seen before, the client adds it without any verifications (he trusts the key on the first use).
