@@ -27,4 +27,4 @@ Whether you want to host it on one of the machines in the rack, or you are want 
 DataPeps SDKs come in different flavors:
 
 * [JavaScript/TypeScript SDK](https://datapeps.com/docs/sdk/js/)
-* C SDK with bindings to multiple other languages (C#, Python, etc.) is coming soon
+* C SDK with bindings to multiple other languages (C#, Python, etc.) (available later)
