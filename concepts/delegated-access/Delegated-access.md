@@ -59,4 +59,4 @@ let delegatedLogin = aliceDelegatedSession.login
 
 ## Examples
 
-[Delegating access](Deleting-access-example) &mdash; [requesting](#requesting-delegated-access) and [resolving](#authorizing-delegated-access) delegated access to an [identity](Identity).
+[Delegating access](Delegating-access-example) &mdash; [requesting](#requesting-delegated-access) and [resolving](#authorizing-delegated-access) delegated access to an [identity](Identity).
