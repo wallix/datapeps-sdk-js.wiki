@@ -1,6 +1,6 @@
 ## Description
 
-__Resource is the basic unit for data encryption/decryption during E2EE communications.__
+__Resource is the set of encryption/decryption keys used for E2EE communications.__
 
 A resource allows to share (encrypt) and access shared (decrypt) data. To [encrypt data](#anchor-encrypting) an [identity](Identity) &mdash; the creator &mdash; [creates a new](#creating-a-resource) or [reuses an existing](#reusing-a-resource) resource. A resource is typically reused when multiple chunks of data of the same nature are encrypted, see [Example](#example) for details.
 
