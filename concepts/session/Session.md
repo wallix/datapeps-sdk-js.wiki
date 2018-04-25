@@ -1,6 +1,6 @@
 ## Description
 
-__A session is a period of communication between an authenticated identity and DataPeps.__
+__A session is a period of communication between an authenticated identity and the DataPeps service.__
 
 A user [establishes a session](#session-establishment) by logging in to the DataPeps service. After establishing a session an identity can send authenticated requests to the service and use all of the SDK functions.
 
