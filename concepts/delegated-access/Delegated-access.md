@@ -1,8 +1,8 @@
 ## Description
 
-__Delegated access is a workflow for access delegation that grants access to an identity.__
+__A delegated access is a workflow that allows an identity to act on behalf of another identity.__
 
-Identities can act on behalf of each other with the use of the delegated access mechanism. Delegating access to an identity means authorizing access to the resources created by and shared with the identity.
+When Identity A obtains delegated access to Identity B, Identity A can access all Identity B resources and can perform any action on behalf of B.
 
 Granting delegated access is a three-step process:
 
