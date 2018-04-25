@@ -1,6 +1,6 @@
 ## Description
 
-__Identity is a participant in DataPeps E2EE communication schemes.__
+__An identity is a stakeholder that shares data with other identities.__
 
 <a name="anchor-identity-keys"/>An identity can be regarded as a set of cryptography keys (which we further call _"identity's keys"_), used for E2EE communications. Although multiple keypairs are associated with the identity, the SDK always works with the set of keys in a bulk, so we will refer to the identity's keypairs as to a single keypair.
 
