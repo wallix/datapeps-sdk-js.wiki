@@ -1,6 +1,6 @@
 ## Description
 
-__Delegated access is a mechanism of permissions delegation in DataPeps__
+__Delegated access is a workflow for access delegation that grants access to an identity.__
 
 Identities can act on behalf of each other with the use of the delegated access mechanism. Delegating access to an identity means authorizing access to the resources created by and shared with the identity.
 
