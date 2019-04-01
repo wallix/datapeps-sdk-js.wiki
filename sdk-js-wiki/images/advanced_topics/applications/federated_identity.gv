@@ -1,0 +1,14 @@
+digraph FederatedIdentities {
+    AppA[label=<Application<SUB>A</SUB>>];
+    AppB[label=<Application<SUB>B</SUB>>];
+    IdentityForAppA[label=<Identity<SUB>A</SUB>>];
+    IdentityForAppB[label=<Identity<SUB>B</SUB>>];
+    R_a[label=<Resource<SUB>A</SUB>>];
+    R_b[label=<Resource<SUB>B</SUB>>];
+    Alice   -> IdentityForAppA;
+    Alice   -> IdentityForAppB;
+    AppA    -> IdentityForAppA [style=dashed];
+    AppB    -> IdentityForAppB [style=dashed];
+    IdentityForAppA -> R_a;
+    IdentityForAppB -> R_b;
+}
