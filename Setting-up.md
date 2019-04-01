@@ -38,7 +38,7 @@ You need to add a couple of lines to your code to use node-fetch with DataPeps a
 
 Let's have a glimpse at how exactly DataPeps simplifies cryptography for a developer.
 
-Say there are two friends, Alice and Bob. Alice wants to send a message to Bob; however, Alice is quite rather concerned about data security (good for her!), and she wants to ensure, that only Bob can eventually read the picture. DataPeps to the rescue!
+Say there are two friends, Alice and Bob. Alice wants to send a message to Bob; however, Alice is quite rather concerned about data security (good for her!), and she wants to ensure, that only Bob can eventually read the message. DataPeps to the rescue!
 
 With DataPeps Alice encrypts the message like this:
 
@@ -66,13 +66,13 @@ async function bobReceive(resourceId, encryptedMessage) {
 
 Short and awesome! Now, let's discuss it a bit.
 
-Suppose, Alice and Bob are already registered with DataPeps (we cover the case when they are not a bit [further](#identity-registration)). First of all, Alice needs to [establish a session](Session#session-establishment) with DataPeps server:
+Suppose, Alice and Bob are already registered with DataPeps (if not, see how to register them [here](identity#identity-registration)). First of all, Alice needs to [establish a session](Session#session-establishment) with a DataPeps server:
 
 ```javascript
 let aliceSession = await DataPeps.Session.login(aliceLogin, alicePassword);
 ```
 
-Now, as Alice wants that only Bob reads a message, she needs to encrypt it for Bob (and just for him). For this Alice [creates](Resource#creating-a-resource) "[a resource](../resource)":
+Now, as Alice wants only Bob to read a message, she needs to encrypt it for and only for Bob. For this Alice [creates](resource#creating-a-resource) "[a resource](resource)":
 
 ```javascript
 let resource = await new DataPeps.ResourceAPI(aliceSession).create("text", "", [bobLogin]);
@@ -92,7 +92,7 @@ console.log('Alice sent a message: "' + messageToBob + '"');
 return [resource.id, encryptedMessage];
 ```
 
-When Bob wants to decrypt the message received from Alice, he establishes the session (as Alice did before) and fetches the resource, created by Alice from the DataPeps server, using the resource id:
+When Bob wants to decrypt the message received from Alice, he establishes the session (as Alice did before) and fetches Alice's resource, using the resource id:
 
 ```javascript
 let bobSession = await DataPeps.login(bobLogin, bobPassword);
@@ -120,7 +120,7 @@ global.Headers = global.fetch.Headers;
 
 ## "Hello, DataPeps" code
 
-Here is the complete example. Make sure that identities Alice and Bob are [registered with DataPeps](../identity#identity-registration) before you run the example.
+Here is the complete example. Make sure that identities Alice and Bob are [registered with DataPeps](identity#identity-registration) before you run the example.
 
 <details>
   <summary>
@@ -141,11 +141,7 @@ let alicePassword = "aliceP@ssw0rd",
 
 async function aliceSend() {
   let aliceSession = await DataPeps.Session.login(aliceLogin, alicePassword);
-  let resource = await new DataPeps.ResourceAPI(aliceSession).create(
-    "text",
-    "",
-    [bobLogin]
-  );
+  let resource = await new DataPeps.ResourceAPI(aliceSession).create("text", "", [bobLogin]);
   let messageToBob = "Hello, Bob!";
   let encryptedMessage = resource.encrypt(messageToBob);
   console.log('Alice sent a message: "' + messageToBob + '"');
