@@ -1,7 +1,7 @@
-* [[Session|session]]
-* [[Identity|identity]]
-* [[Resource|resource]]
-* [[Delegated access|delegated-access]]
+* [[Session|Session]]
+* [[Identity|Identity]]
+* [[Resource|Resource]]
+* [[Delegated access|Delegated-access]]
 
 ----
 

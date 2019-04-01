@@ -16,19 +16,19 @@ await aliceSession.Identity.renewKeys(aliceChildIdentity.login, "aliceChildP@ssw
 
 To work with resources of an accessible identity the identity's login has to be specified:
 
-- to [get a resource](resource#getting-a-resource):
+- to [get a resource](resource#resource-getting):
 
 ```typescript
 let aliceChildIdentityResource = await aliceSession.Resource.get(aliceChildIdentityResourceId, { assume: aliceChildIdentity.login })
 ```
 
-- to [delete a resource](resource#deleting-a-resource):
+- to [delete a resource](resource#resource-deleting):
 
 ```typescript
 await aliceSession.Resource.delete(aliceChildIdentityResourceId, { assume: aliceChildIdentity.login })
 ```
 
-- to [extend resource's sharing group](resource#sharing-a-resource):
+- to [extend resource's sharing group](resource#extending-sharing-group-of-a-resource):
 
 ```typescript
 await aliceSession.Resource.extendSharingGroup(aliceChildIdentityResourceId, [bob.login], { assume: aliceChildIdentity.login })

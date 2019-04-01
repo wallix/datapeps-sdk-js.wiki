@@ -1,8 +1,8 @@
 ## Description
 
-__A delegated access is a workflow that allows an identity to act on behalf of another identity.__
+__Delegated access is a mechanism of permissions delegation in DataPeps__
 
-When Identity A obtains delegated access to Identity B, Identity A can access all Identity B resources and can perform any action on behalf of B.
+Identities can act on behalf of each other with the use of the delegated access mechanism. Delegating access to an identity means authorizing access to the resources created by and shared with the identity.
 
 Granting delegated access is a three-step process:
 
@@ -59,4 +59,4 @@ let delegatedLogin = aliceDelegatedSession.login
 
 ## Examples
 
-[Delegating access](Delegating-access-example) &mdash; [requesting](#requesting-delegated-access) and [resolving](#authorizing-delegated-access) delegated access to an [identity](Identity).
+[Delegating access](Deleting-access-example) &mdash; [requesting](#requesting-delegated-access) and [resolving](#authorizing-delegated-access) delegated access to an [identity](Identity).

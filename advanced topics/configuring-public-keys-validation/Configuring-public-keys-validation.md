@@ -6,9 +6,7 @@ In particular the client can change the public keys trust policy ([TOFU](https:/
 
 In DataPeps each [identity](Identity) has a chain of public keys associated with it. When an identity is created it has only one key in the chain. When identity [renews its keys](Identity#identitys-keys-renewal), the new public key is added to the chain. In this way every key in the chain has a version, the versions start from one. All the keys except the first are signed by the previous key, so they form a chain of trust.
 
-To validate a [fetched](Identity#public-keys-fetching) public key, the client traverses the chain of trust and verifies signatures validity. The trust policy that the client can [configure](#trust-policy-configuration) defines how the key with the version one is validated.
-
-<a name="anchor-validation-multi-channel">Normally, the client validates a public key with the version one using a multi-channel authentication method; e.g. the client checks the authenticity of the received key in a public key ledger.
+To validate a [fetched](Identity#public-keys-fetching) public key, the client traverses the chain of trust and verifies signatures validity. The trust policy that the client can [configure](#configuring-trust-policy) defines how the key with the version one is validated.
 
 ## Configuration by default
 
@@ -16,12 +14,8 @@ By default the DataPeps SDK uses TOFU security model of public keys validation. 
 
 ## Trust policy configuration
 
-The client can define a custom trust policy that determines how to treat the key, if there are no previous versions of the key in the local keys cache. For example the client can use a side-channel to verify such a key. See the [example](Trust-policy-configuration-example) that demonstrates the process of the trust policy configuration.
+The client can define a custom trust policy that determines how to treat the key, no previous versions of which are in the local keys cache. For example the client can use a third-party service to verify such a key. Check the [example](TODO:add section) for details.
 
 ## Memory key cache configuration
 
-The client can define a memory key cache for public keys local storage and fetching.
-
-## Examples
-
-[Trust policy configuration](Trust-policy-configuration-example) &mdash; [configuring a custom trust policy](Configuring-public-keys-validation) that uses [two-channel authentication method](Configuring-public-keys-validation#anchor-validation-multi-channel) for received public keys validation.
+The client can define a memory key cache for public keys local storage and fetching. Check the [example](TODO:add section) for details.

@@ -1,10 +1,10 @@
 ## Description
 
-__An identity is a stakeholder that shares data with other identities.__
+__Identity is a participant in DataPeps E2EE communication schemes.__
 
 <a name="anchor-identity-keys"/>An identity can be regarded as a set of cryptography keys (which we further call _"identity's keys"_), used for E2EE communications. Although multiple keypairs are associated with the identity, the SDK always works with the set of keys in a bulk, so we will refer to the identity's keypairs as to a single keypair.
 
-Multiple identities can be associated with a user, which allows to control data sharing in a [fine-grained manner](#identities-sharing-graph).
+An identity can create and manage other identities, which allows to control data sharing in a [fine-grained manner](#identities-sharing-graph).
 
 ## Sharing group
 
@@ -28,7 +28,7 @@ A sharing graph is a digraph, in which nodes represent identities and edges repr
 [[/images/concepts/identity/users_group.png]]
 </p>
 
-Such configuration of identities allows to share [resources](resource) between multiple identities in a simple way. In the example above Alice and Bob can establish E2EE communications with the _AliceFriends_ identity (Alice and Bob are _AliceFriends_ sharers). All the identities that can access _AliceFriends_ (i.e. Alice and Bob) and Charlie can establish communications with the _BobFriends_ identity (_AliceFriends_ and Charlie are _BobFriends_ sharers). In a social network, for example, _AliceFriends_ and _BobFriends_ could represent Alice's and Bob's friends respectively, that could share end-to-end encrypted messages, photos, videos, etc., with each other. In this example of the friends of Alice are also the friends of Bob.
+Such configuration of identities allows to share [resouces](resource) between multiple identities in a simple way. In the example above Alice and Bob can establish E2EE communications with the _AliceFriends_ identity (Alice and Bob are _AliceFriends_ sharers). All the identities that can access _AliceFriends_ (i.e. Alice and Bob) and Charlie can establish communications with the _BobFriends_ identity (_AliceFriends_ and Charlie are _BobFriends_ sharers). In a social network, for example, _AliceFriends_ and _BobFriends_ could represent Alice's and Bob's friends respectively, that could share end-to-end encrypted messages, photos, videos, etc., with each other. In this example of the friends of Alice are also the friends of Bob.
 
 [Further](#anchor-identities-sharing-graph-example) we'll see how to create such a sharing graph.
 
@@ -204,6 +204,6 @@ DataPeps SDK allows to change this behavior, see [_Configuring public keys valid
 
 ## Examples
 
-[Identity's registration](Registration-example) &mdash; an identity [registration](#identity-registration).
+[Identity's registration](Registration-example) &mdash; an identity [registration](#Identity-registration).
 
-<a name="anchor-identities-sharing-graph-example">[Identities sharing graph creation](Identities-sharing-graph-example) &mdash; an identities sharing graph creation as described [above](#identities-sharing-graph).
+<a name="anchor-identities-sharing-graph-example">[Identities sharing graph creation](Identities-sharing-graph-example) &mdash; an identities sharing graph creation as described [above](#Identities-sharing-graph).

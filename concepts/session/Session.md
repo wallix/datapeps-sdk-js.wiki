@@ -1,6 +1,6 @@
 ## Description
 
-__A session is a period of communication between an authenticated identity and the DataPeps service.__
+__A session is a period of communication between an authenticated identity and DataPeps.__
 
 A user [establishes a session](#session-establishment) by logging in to the DataPeps service. After establishing a session an identity can send authenticated requests to the service and use all of the SDK functions.
 
@@ -32,4 +32,4 @@ await aliceSession.close()
 
 ## Examples
 
-[Session establishment](session-establishment-example) &mdash; an identity [logs in](#session-establishment) and [out](#logging-out).
+[Session establishment](session-establishment-example) &mdash; an identity [logs in](#Session-establishment) and [out](#Logging-out).

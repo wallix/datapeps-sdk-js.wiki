@@ -2,7 +2,7 @@
 * [[Sharing group|identity#sharing-group]]
 * [[Access group|identity#access-group]]
 * [[Identities' sharing graph|identity#identities-sharing-graph]]
-* [[Identity's sharing group management|identity#identitys-sharing-group-management]]
+* [[Identities' sharing group management|identity#identities-sharing-group-management]]
 * [[Identity registration|identity#identity-registration]]
 * [[Identity creation|identity#identity-creation]]
 * [[Identity's keys renewal|identity#identitys-keys-renewal]]
@@ -15,4 +15,7 @@
 
 ----
 
+[[←Back to concepts|concepts]]
+<br/>
+<br/>
 [[←Back to homepage|Home]]

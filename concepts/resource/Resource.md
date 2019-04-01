@@ -1,14 +1,14 @@
 ## Description
 
-__A resource is a high-level abstraction for the encryption/decryption of data.__
+__Resource is the basic unit for data encryption/decryption during E2EE communications.__
 
-A resource allows to share (encrypt) and access shared (decrypt) data. To [encrypt data](#anchor-encrypting) an [identity](Identity) &mdash; the creator &mdash; [creates a new](#creating-a-resource) or [reuses an existing](#reusing-a-resource) resource. A resource is typically reused when multiple chunks of data of the same nature are encrypted, see [Example](#example) for details.
+A resource allows to share (encrypt) and access shared (decrypt) data. To [encrypt data](#anchor-encrypting) an [identity](Identity) -- the creator -- [creates a new](#creating-a-resource) or [reuses an existing](#resource-reusing) resource. A resource is typically reused when multiple chunks of data of the same nature are encrypted, see [Example](#example) for details.
 
 An identity [decrypts data](#anchor-resource-decrypting) with the same resource that was used for encryption.
 
-<a name="anchor-sharing-group">As [with identities](Identity#sharing-group) each resource has a sharing group associated with it. A sharing group is a list of identities &mdash; sharers &mdash; that can use the resource to encrypt/decrypt data. The sharing group is defined during the resource creation; sharers can [add other identities to the sharing group](#sharing-a-resource) afterwards. Only sharers can use the resource. The creator of a resource is not automatically included in the resource's sharing group.
+<a name="anchor-sharing-group">As [with identities](Identity#sharing-group) each resource has a sharing group associated with it. A sharing group is a list of identities -- sharers -- that can use the resource to encrypt/decrypt data. The sharing group is defined during the resource creation; sharers can [extend](#extending-sharing-group-of-a-resource) it afterwards. Only sharers can use the resource. The creator of a resource is not automatically included in the resource's sharing group.
 
-The creator can [delete](#deleting-a-resource) the resource.
+The creator can [delete](#resource-deleting) the resource.
 
 ## Creating a resource
 
@@ -93,8 +93,7 @@ let decryptedPhoto = bobResource.decrypt(encryptedPhoto)
 ```
 
 ## Sharing a resource
-
-Any [sharer](#anchor-sharing-group) can grant the access to the resource to another [identity](Identity) by adding the identity to the [resource's sharing group](#anchor-sharing-group):
+An identity from the resource's sharing group can extend the group:
 
 ```typescript
 await bobSession.Resource.extendSharingGroup(resourceId, ["charlie"])
@@ -116,12 +115,12 @@ Any [sharer](#anchor-sharing-group) can soft-delete a resource. When a sharer so
 A resource is soft-deleted like this:
 
 ```typescript
-// after executing the following line, the Alice is removed from the resource's sharing group
+// after executing the following line, the sharing group of the resource is deleted, the resource can be reused
 await aliceSession.Resource.delete(resourceId, { soft: true })
 ```
 
 ### Examples
 
-[Sending a message](Sending-a-message-example) &mdash; [creating](#creating-a-resource), [getting](#getting-a-resource) and [using](#using-a-resource) a resource.
+[Sending a message](Sending-a-message-example) &mdash; [resource creating](#creating-a-resource), [getting](#getting-a-resource) and [using](#using-a-resource).
 
 [Deleting a resource](Deleting-a-resource-example) &mdash; [deleting a resource](#deleting-a-resource).
