@@ -1,6 +1,0 @@
-digraph UserGroup {
-    Alice -> AliceFriends;
-    Bob -> AliceFriends;
-    AliceFriends -> BobFriends;
-    Charlie -> BobFriends;
-}
