@@ -16,47 +16,47 @@ To request delegated access an identity needs to authenticate and identity itsel
 
 Here's how Alice requests delegated access to a Bob's identity:
 
-```typescript
-let signFunction = (bobLogin, bobPublicKey) => {
-  let toSign = new Uint8Array(bobLogin.byteLength + bobPublicKey.byteLength)
-  toSign.set(bobLogin, 0)
-  toSign.set(bobPublicKey, bobLogin.byteLength)
-  let signature = aliceSession.sign(toSign)
-  return Promise.resolve({requester: alice.login, signature})
-}
-let aliceAccessRequest = await sdk.requestDelegatedAccess(bobLogin, signFunction)
+```javascript
+let signFunction = info => {
+    let toSign = new Uint8Array(info.login.byteLength + info.publicKey.byteLength);
+    toSign.set(info.login, 0);
+    toSign.set(info.publicKey, info.login.byteLength);
+    let signature = aliceSession.sign(toSign);
+    return Promise.resolve({ requester: alice.login, signature });
+  };
+let aliceAccessRequest = await DataPeps.DelegatedAccess.request(bobLogin, signFunction)
 ```
 
 The returned object is used for the [delegated session establishment](#anchor-delegated-session-establishment).
 
 ## Authorizing delegated access
 
-After receiving a request for the delegated access(see the corresponding [section](Exchanging-message-for-granting-delegated-access)), identities can grant it like this:
+After receiving a request for the delegated access, identities can grant it like this:
 
-```typescript
-let bobAccessResolver = await bobSession.resolveAccessRequest(aliceAccessRequest.id)
-await bobAccessResolver.resolve(bob.login)
+```javascript
+let resolver = await new DataPeps.DelegatedAccessAPI(bobSession).resolveAccessRequest(aliceAccessRequest.id);
+await resolver.resolve(bobLogin);
 ```
 
 An identity can also grant an access to an identity from its access group:
 
-```typescript
-let bobAccessResolver = await bobSession.resolveAccessRequest(aliceAccessRequest.id)
-await bobAccessResolver.resolve(bobSecondIdentity.login)
+```javascript
+let resolver = await new DataPeps.DelegatedAccessAPI(bobSession).resolveAccessRequest(aliceAccessRequest.id);
+await resolver.resolve(bobSecondIdentity.login)
 ```
 
 <a name="anchor-delegated-session-establishment">After Bob has resolved the delegated access request, Alice can create a delegated session:
 
-```typescript
-let aliceDelegatedSession = await aliceAccessRequest.waitSession()
+```javascript
+let aliceDelegatedSession = await aliceAccessRequest.waitSession();
 ```
 
 As Bob can delegate access to an identity from the access group, Alice should verify the login of the delegated session:
 
-```typescript
+```javascript
 let delegatedLogin = aliceDelegatedSession.login
 ```
 
 ## Examples
 
-[Delegating access](Deleting-access-example) &mdash; [requesting](#requesting-delegated-access) and [resolving](#authorizing-delegated-access) delegated access to an [identity](Identity).
+[Delegating access](Delegated-access-example) &mdash; [requesting](#requesting-delegated-access) and [resolving](#authorizing-delegated-access) delegated access to an [identity](Identity).

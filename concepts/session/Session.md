@@ -1,8 +1,8 @@
 ## Description
 
-__A session is a period of communication between an authenticated identity and DataPeps.__
+**A session is a period of information interchange between an authenticated identity and DataPeps.**
 
-A user [establishes a session](#session-establishment) by logging in to the DataPeps service. After establishing a session an identity can send authenticated requests to the service and use all of the SDK functions.
+A user [establishes a session](#session-establishment) by logging in to the DataPeps service. After establishing a session an identity can send authenticated requests to the service and use the SDK functions.
 
 Sessions have validity period. A session is renewed automatically. The user should log out by [closing](#logging-out) the session after finishing working with DataPeps.
 
@@ -27,7 +27,7 @@ In this way an identity for which no secret was specified during its [creation](
 An identity closes the session like this:
 
 ```typescript
-await aliceSession.close()
+await aliceSession.close();
 ```
 
 ## Examples

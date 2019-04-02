@@ -6,57 +6,56 @@ In this example we show how to [create](Resource#creating-a-resource), [get](Res
   </summary>
 
 ```javascript
-var DataPeps = require("datapeps-sdk");
+const DataPeps = require("datapeps-sdk");
 
-global["TextEncoder"] = require('text-encoding').TextEncoder;                                                                                                                                                                                                           
-global["TextDecoder"] = require('text-encoding').TextDecoder;                                                                                                                                                                                               
-global["XMLHttpRequest"] = require('xhr2');                                                                                                                                                                                                                                                          
-global["WebSocket"] = require('ws');                                                                              
-global["btoa"] = require('btoa');
-global["atob"] = require('atob');
+global["TextEncoder"] = require("text-encoding").TextEncoder;
+global["TextDecoder"] = require("text-encoding").TextDecoder;
 
-process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
-
-DataPeps.configure("https://" + process.env.PEPSCRYPTO_HOST);
+global.fetch = require("node-fetch");
+global.Headers = global.fetch.Headers;
 
 async function main() {
-    let aliceLogin = "aliceliddell@peps.test";
-    let bobLogin = "bobmorane@peps.test";
+  let aliceLogin = "aliceliddell";
+  let bobLogin = "bobmorane";
 
-    // Alice logs in
-    let aliceSession = await DataPeps.login(aliceLogin, "aliceP@ssw0rd");
+  // Alice logs in
+  let aliceSession = await DataPeps.Session.login(aliceLogin, "aliceP@ssw0rd");
 
-    // Alice creates a resource
-    let textResource = await aliceSession.Resource.create(
-        "text", null, [aliceLogin, bobLogin]);
+  // Alice creates a resource
+  let textResource = await new DataPeps.ResourceAPI(aliceSession).create(
+    "text",
+    null,
+    [aliceLogin, bobLogin]
+  );
 
-    // Alice encrypts a message to Bob
-    let messageToBob = "Hello, Bob!";
-    console.log("Alice message to Bob: \"" + messageToBob + "\"");
-    let messageToBobBytes = new TextEncoder("utf-8").encode("Hello, Bob!");
-    let encryptedMessageToBob = textResource.encrypt(messageToBobBytes);
+  // Alice encrypts a message to Bob
+  let messageToBob = "Hello, Bob!";
+  console.log(`Alice message to Bob: ${messageToBob}`);
+  let messageToBobBytes = new TextEncoder().encode("Hello, Bob!");
+  let encryptedMessageToBob = textResource.encrypt(messageToBobBytes);
 
-    // Alice logs out
-    aliceSession.close();
+  // Alice logs out
+  aliceSession.close();
 
-    // Bob logs in
-    let bobSession = await DataPeps.login(bobLogin, "bobP@ssw0rd");
+  // Bob logs in
+  let bobSession = await DataPeps.Session.login(bobLogin, "bobP@ssw0rd");
 
-    // Bob gets the resource from DataPeps, using the resource ID
-    let textResourceForBob = await bobSession.Resource.get(textResource.id);
+  // Bob gets the resource from DataPeps, using the resource ID
+  let textResourceForBob = await new DataPeps.ResourceAPI(bobSession).get(
+    textResource.id
+  );
 
-    // Bob decrypts the message from Alice
-    let decryptedMessageToBobBytes =
-        textResourceForBob.decrypt(encryptedMessageToBob);
-    let decryptedMessageToBob =
-        new TextDecoder("utf-8").decode(decryptedMessageToBobBytes);
-    console.log("Decrypted message received by Bob: ", decryptedMessageToBob);
-
-    // Bob logs out
-    bobSession.close();
+  // Bob decrypts the message from Alice
+  let decryptedMessageToBobBytes = textResourceForBob.decrypt(
+    encryptedMessageToBob
+  );
+  let decryptedMessageToBob = new TextDecoder().decode(
+    decryptedMessageToBobBytes
+  );
+  console.log("Decrypted message received by Bob:", decryptedMessageToBob);
 }
 
-main();
+main().catch(e => console.log("An error occurred: ", e));
 ```
 </details>
 <br>

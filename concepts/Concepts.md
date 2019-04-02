@@ -1,1 +1,1 @@
-Here, we describe in detail how DataPeps encrypts data. Each subsection describes a concept that relates to a corresponding class in the SDK, for technical details refer to the relevant section in the SDK section of documentation.
+Here, we describe in detail how DataPeps encrypts data. Each subsection describes a concept that relates to a corresponding namespace or a class in the SDK; for technical details refer to the relevant section in the SDK section of documentation.

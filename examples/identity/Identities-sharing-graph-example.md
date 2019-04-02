@@ -11,185 +11,202 @@ The following sharing graph is created:
     Show code
   </summary>
 
-``` typescript
-var DataPeps = require("datapeps-sdk");
+```javascript
+const DataPeps = require("datapeps-sdk");
 
-global["TextEncoder"] = require('text-encoding').TextEncoder;                                                                                                                                                                                                                           
-global["TextDecoder"] = require('text-encoding').TextDecoder;                                                                                                                                                                                              
-global["XMLHttpRequest"] = require('xhr2');                                                                                                                                                                                                                                       
-global["WebSocket"] = require('ws');                                                                      
-global["btoa"] = require('btoa');
-global["atob"] = require('atob');
+global.fetch = require("node-fetch");
+global.Headers = global.fetch.Headers;
 
-process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
-
-DataPeps.configure("https://" + process.env.PEPSCRYPTO_HOST);
+const ALICE_LOGIN = "aliceliddell";
+const BOB_LOGIN = "bobmorane";
+const CHARLIE_LOGIN = "charliebucket";
+const ALICE_GROUP_LOGIN = "aliceGroup";
+const BOB_GROUP_LOGIN = "bobGroup";
 
 let aliceGroup = {
-    login: "aliceGroup@peps.test",
-    name: "Alice's Group",
-    active: true,
-    kind: "group",
-    created: new Date(),
-    payload: new TextEncoder().encode(JSON.stringify({
-        description: "This is a group created by aliceliddell@peps.test"
-    }))
+  login: ALICE_GROUP_LOGIN,
+  name: "Alice's Group",
+  kind: "group",
+  payload: new TextEncoder().encode(
+    JSON.stringify({
+      description: `This is a group created by ${ALICE_LOGIN}`
+    })
+  )
 };
 
 let bobGroup = {
-    login: "bobGroup@peps.test",
-    name: "Bob's Group",
-    active: true,
-    kind: "group",
-    created: new Date(),
-    payload: new TextEncoder().encode(JSON.stringify({
-        description: "This is a group created by bobmorane@peps.test"
-    }))
+  login: BOB_GROUP_LOGIN,
+  name: "Bob's Group",
+  kind: "group",
+  payload: new TextEncoder().encode(
+    JSON.stringify({
+      description: `This is a group created by ${BOB_LOGIN}`
+    })
+  )
 };
 
-async function groupCreation(session, group, sharingGroup) {
-    await session.Identity.create(group, { sharingGroup: sharingGroup })
-    .catch(e => {
-        if (e instanceof DataPeps.Error
-            && e.kind == DataPeps.ServerError.IdentityAlreadyExists) {
-                console.log("Group " + group.login + " already exists");
-                return;
-        }
-        throw e;
-    })
-}
-
-async function encryptForGroup(
-        session, group, kind, payload, data) {
-    let groupResource =
-        await session.Resource.create(kind, payload, [group]);
-    let encryptedText = groupResource.encrypt(Buffer.from(data));
-    return [groupResource.id, encryptedText];
-}
+async function encryptForGroup(session, group, kind, payload, data) {}
 
 async function main() {
-    // Alice establishes a session
-    let aliceSession =
-        await DataPeps.login("aliceliddell@peps.test", "aliceP@ssw0rd");
-    console.log("Alice creates a session");
+  // Alice establishes a session
+  let aliceSession = await DataPeps.Session.login(ALICE_LOGIN, "aliceP@ssw0rd");
+  console.log("Alice creates a session");
 
-    // Alice creates a group
-    await groupCreation(aliceSession, aliceGroup,
-        ["aliceliddell@peps.test", "bobmorane@peps.test"])
-        .catch(_ => {
-            console.log("An unknown error occurred");
-        });
-    console.log("Alice creates a group");
+  // Alice creates a group shared by herself and Bob
+  try {
+    await new DataPeps.IdentityAPI(aliceSession).create(aliceGroup, {
+      sharingGroup: [ALICE_LOGIN, BOB_LOGIN]
+    });
+  } catch (e) {
+    if (
+      e instanceof DataPeps.Error &&
+      e.kind == DataPeps.ServerError.IdentityAlreadyExists
+    ) {
+      console.log(`Group ${ALICE_GROUP_LOGIN} already exists`);
+    } else throw e;
+  }
+  console.log("Alice creates a group");
 
-    // Bob establishes a session
-    let bobSession = await DataPeps.login("bobmorane@peps.test", "bobP@ssw0rd");
-    console.log("Bob creates a session");
+  // Bob establishes a session
+  let bobSession = await DataPeps.Session.login(BOB_LOGIN, "bobP@ssw0rd");
+  console.log("Bob creates a session");
 
-    // Bob creates a group
-    await groupCreation(bobSession, bobGroup,
-        ["aliceGroup@peps.test", "charliebucket@peps.test"])
-        .catch(_ => {
-            console.log("An unknown error occurred");
-        });
-    console.log("Bob creates a group");
+  // Bob creates a group shared only by the created alice's group
+  try {
+    await new DataPeps.IdentityAPI(bobSession).create(bobGroup, {
+      sharingGroup: [ALICE_GROUP_LOGIN]
+    });
+  } catch (e) {
+    if (
+      e instanceof DataPeps.Error &&
+      e.kind == DataPeps.ServerError.IdentityAlreadyExists
+    ) {
+      console.log(`Group ${BOB_GROUP_LOGIN} already exists`);
+    } else throw e;
+  }
+  console.log("Bob creates a group");
 
-    // encrypting message for Alice's group
-    let [aliceGroupResourceId, aliceGroupEncrypted] = await encryptForGroup(
-        aliceSession,
-        "aliceGroup@peps.test",
-        "text",
-        { description: "Text messages shared in Alice's group" },
-        new TextEncoder("utf-8").encode("A message to Alice's group"));
-    console.log("Alice encrypts a message for Alice's group");
+  // Bob adds Charlie to the created group
+  await new DataPeps.IdentityAPI(bobSession).extendSharingGroup(
+    BOB_GROUP_LOGIN,
+    [CHARLIE_LOGIN]
+  );
 
-    // checking that Alice has an acces to the resource
-    let groupResourceForAlice;
-    await aliceSession.Resource.get(
-        aliceGroupResourceId, { assume: "aliceGroup@peps.test"})
-    .catch(_ => {
-        console.log("Could not get a resource created for Alice's group");
-        return;
-    })
-    .then(r => groupResourceForAlice = r);
-    let aliceDecryptedMessage =
-        groupResourceForAlice.decrypt(aliceGroupEncrypted);
-    console.log("Alice's decrypted message: "
-        + new TextDecoder("utf-8").decode(aliceDecryptedMessage));
+  // encrypting message for Alice's group
+  let aliceGroupResource = await new DataPeps.ResourceAPI(aliceSession).create(
+    "text",
+    { description: "Text messages shared in Alice's group" },
+    [ALICE_GROUP_LOGIN]
+  );
+  let aliceGroupEncryptedMessage = aliceGroupResource.encrypt(
+    new TextEncoder().encode("A message to Alice's group")
+  );
+  console.log("Alice encrypts a message for Alice's group");
 
-    // checking that Bob has an acces to the resource
-    let groupResourceForBob;
-    await bobSession.Resource.get(
-        aliceGroupResourceId, { assume: "aliceGroup@peps.test"})
-    .catch(_ => {
-        console.log("Could not get a resource created for Alice's group");
-        return;
-    })
-    .then(r => groupResourceForBob = r);
-    let bobDecryptedMessage = groupResourceForBob.decrypt(aliceGroupEncrypted);
-    console.log("Bob's decrypted message: "
-        + new TextDecoder("utf-8").decode(bobDecryptedMessage));
+  // checking that Alice has an access to the resource
+  let groupResourceForAlice = await new DataPeps.ResourceAPI(aliceSession).get(
+    aliceGroupResource.id,
+    {
+      assume: ALICE_GROUP_LOGIN
+    }
+  );
+  let aliceDecryptedMessage = groupResourceForAlice.decrypt(
+    aliceGroupEncryptedMessage
+  );
+  console.log(
+    "Alice's decrypted message:",
+    new TextDecoder().decode(aliceDecryptedMessage)
+  );
 
-    // checking that Charlie does not have an access to the resource
-    let groupResourceForCharlie;
-    let charlieSession =
-        await DataPeps.login("charliebucket@peps.test", "charlieP@ssw0rd");
-    await charlieSession.Resource.get(
-        aliceGroupResourceId, { assume: "aliceGroup@peps.test"})
-    .catch(_ => {
-        console.log("Charlie cannot get a resource created for Alice's group");
-    })
-    .then(r => groupResourceForCharlie = r);
+  // checking that Bob has an access to the resource
+  let groupResourceForBob = await new DataPeps.ResourceAPI(bobSession).get(
+    aliceGroupResource.id,
+    {
+      assume: ALICE_GROUP_LOGIN
+    }
+  );
+  let bobDecryptedMessage = groupResourceForBob.decrypt(
+    aliceGroupEncryptedMessage
+  );
+  console.log(
+    "Bob's decrypted message:",
+    new TextDecoder().decode(bobDecryptedMessage)
+  );
 
-    // encrypting message for Bob's group
-    let [bobGroupResourceId, bobGroupEncrypted] = await encryptForGroup(
-        bobSession,
-        "bobGroup@peps.test",
-        "text",
-        { description: "Text messages shared in Bob's group" },
-        new TextEncoder("utf-8").encode("A message to Bob's group"));
-    console.log("Bob encrypts a message for Bob's group");
+  // logging in as Charlie...
+  let charlieSession = await DataPeps.Session.login(
+    CHARLIE_LOGIN,
+    "charlieP@ssw0rd"
+  );
+  // ...and checking that Charlie does not have an access to the resource
+  try {
+    await new DataPeps.ResourceAPI(charlieSession).get(aliceGroupResource.id, {
+      assume: ALICE_GROUP_LOGIN
+    });
+  } catch (e) {
+    if (
+      e instanceof DataPeps.Error &&
+      e.kind === DataPeps.ServerError.IdentityCannotAssumeOwnership
+    ) {
+      console.log("Charlie cannot access to the message");
+    } else throw e;
+  }
 
-    // checking that Alice has an acces to the resource
-    await aliceSession.Resource.get(
-        bobGroupResourceId, { assume: "bobGroup@peps.test"})
-    .catch(_ => {
-        console.log("Could not get a resource created for Bob's group");
-        return;
-    })
-    .then(r => groupResourceForAlice = r);
-    aliceDecryptedMessage =
-        groupResourceForAlice.decrypt(bobGroupEncrypted);
-    console.log("Alice's decrypted message: "
-        + new TextDecoder("utf-8").decode(aliceDecryptedMessage));
+  // encrypting message for Bob's group
+  let bobGroupResource = await new DataPeps.ResourceAPI(bobSession).create(
+    "text",
+    { description: "Text messages shared in the Bob's group" },
+    [BOB_GROUP_LOGIN]
+  );
+  let bobGroupEncryptedMessage = bobGroupResource.encrypt(
+    new TextEncoder().encode("A message to the Bob's group")
+  );
+  console.log("Bob encrypts a message for the Bob's group");
 
-    // checking that Bob has an acces to the resource
-    await bobSession.Resource.get(
-        bobGroupResourceId, { assume: "bobGroup@peps.test"})
-    .catch(_ => {
-        console.log("Could not get a resource created for Bob's group");
-        return;
-    })
-    .then(r => groupResourceForBob = r);
-    bobDecryptedMessage =
-        groupResourceForBob.decrypt(bobGroupEncrypted);
-    console.log("Bob's decrypted message: "
-        + new TextDecoder("utf-8").decode(aliceDecryptedMessage));
+  // checking that Alice has an access to the resource
+  groupResourceForAlice = await new DataPeps.ResourceAPI(aliceSession).get(
+    bobGroupResource.id,
+    {
+      assume: BOB_GROUP_LOGIN
+    }
+  );
+  aliceDecryptedMessage = groupResourceForAlice.decrypt(
+    bobGroupEncryptedMessage
+  );
+  console.log(
+    "Alice's decrypted message:",
+    new TextDecoder().decode(aliceDecryptedMessage)
+  );
 
-    // checking that Charlie has an acces to the resource
-    await charlieSession.Resource.get(
-        bobGroupResourceId, { assume: "bobGroup@peps.test"})
-    .catch(_ => {
-        console.log("Could not get a resource created for Bob's group");
-        return;
-    })
-    .then(r => groupResourceForCharlie = r);
-    let charlieDecryptedMessage =
-        groupResourceForCharlie.decrypt(bobGroupEncrypted);
-    console.log("Charlie's decrypted message: "
-        + new TextDecoder("utf-8").decode(charlieDecryptedMessage));
+  // checking that Bob has an access to the resource
+  groupResourceForBob = await new DataPeps.ResourceAPI(bobSession).get(
+    bobGroupResource.id,
+    {
+      assume: BOB_GROUP_LOGIN
+    }
+  );
+  bobDecryptedMessage = groupResourceForBob.decrypt(bobGroupEncryptedMessage);
+  console.log(
+    "Bob's decrypted message:",
+    new TextDecoder().decode(bobDecryptedMessage)
+  );
+
+  // checking that Charlie has an access to the resource
+  let groupResourceForCharlie = await new DataPeps.ResourceAPI(
+    charlieSession
+  ).get(bobGroupResource.id, {
+    assume: BOB_GROUP_LOGIN
+  });
+  let charlieDecryptedMessage = groupResourceForCharlie.decrypt(
+    bobGroupEncryptedMessage
+  );
+  console.log(
+    "Charlie's decrypted message:",
+    new TextDecoder().decode(charlieDecryptedMessage)
+  );
 }
 
-main();
+main().catch(e => console.log("An error occurred: ", e));
 ```
 </details>
 <br>

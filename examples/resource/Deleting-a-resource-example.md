@@ -8,107 +8,137 @@ In this example we show how to [soft- and hard-delete a resource](Resource#delet
 ```javascript
 var DataPeps = require("datapeps-sdk");
 
-global["TextEncoder"] = require('text-encoding').TextEncoder;                                                                                                                                                                                                           
-global["TextDecoder"] = require('text-encoding').TextDecoder;                                                                                                                                                                                               
-global["XMLHttpRequest"] = require('xhr2');                                                                                                                                                                                                                                                          
-global["WebSocket"] = require('ws');                                                                              
-global["btoa"] = require('btoa');
-global["atob"] = require('atob');
+global["TextEncoder"] = require("text-encoding").TextEncoder;
+global["TextDecoder"] = require("text-encoding").TextDecoder;
 
-process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
-
-DataPeps.configure("https://" + process.env.PEPSCRYPTO_HOST);
+global.fetch = require("node-fetch");
+global.Headers = global.fetch.Headers;
 
 async function main() {
-    let aliceLogin = "aliceliddell@peps.test";
-    let bobLogin = "bobmorane@peps.test";
-    let charlieLogin = "charliebucket@peps.test";
+  let aliceLogin = "aliceliddell";
+  let bobLogin = "bobmorane";
+  let charlieLogin = "charliebucket";
 
-    // Alice logs in
-    let aliceSession = await DataPeps.login(aliceLogin, "aliceP@ssw0rd");
+  // Alice logs in
+  let aliceSession = await DataPeps.Session.login(aliceLogin, "aliceP@ssw0rd");
 
-    // Alice creates a resource for herself, Bob and Charlie
-    let resource = await aliceSession.Resource.create(
-        "text", null, [aliceLogin, bobLogin, charlieLogin]);
+  // Alice creates a resource for herself, Bob and Charlie
+  let resource = await new DataPeps.ResourceAPI(aliceSession).create(
+    "text",
+    null,
+    [aliceLogin, bobLogin, charlieLogin]
+  );
 
-    // Alice gets the resource
-    let aliceResource = await aliceSession.Resource.get(resource.id);
-    console.log("Alice gets the resource");
+  // Alice gets the resource
+  await new DataPeps.ResourceAPI(aliceSession).get(resource.id);
+  console.log("Alice gets the resource");
 
-    // Bob logs in
-    let bobSession = await DataPeps.login(bobLogin, "bobP@ssw0rd");
+  // Bob logs in
+  let bobSession = await DataPeps.Session.login(bobLogin, "bobP@ssw0rd");
 
-    // Bob gets the resource
-    let bobResource = await bobSession.Resource.get(resource.id);
-    console.log("Bob gets the resource");
+  // Bob gets the resource
+  let bobResource = await new DataPeps.ResourceAPI(bobSession).get(resource.id);
+  console.log("Bob gets the resource");
 
-    // Charlie logs in
-    let charlieSession = await DataPeps.login(charlieLogin, "charlieP@ssw0rd");
+  // Charlie logs in
+  let charlieSession = await DataPeps.Session.login(
+    charlieLogin,
+    "charlieP@ssw0rd"
+  );
 
-    // Charlie gets the resource
-    let charlieResource = await charlieSession.Resource.get(resource.id);
+  // Charlie gets the resource
+  let charlieResource = await new DataPeps.ResourceAPI(charlieSession).get(
+    resource.id
+  );
 
-    // Bob tries to hard-delete the resource
-    let errorOccurred = false;
-    await bobSession.Resource.delete(resource.id)
-        .catch(_ => {
-            console.log("Bob cannot delete a resource as he is not the resource owner");
-            errorOccurred = true;
-        });
-    if (!errorOccurred) {
-        throw "ERROR: Bob could hard-delete the resource";
-    }
+  // Bob tries to hard-delete the resource
+  let errorOccurred = false;
+  try {
+    await new DataPeps.ResourceAPI(bobSession).delete(resource.id);
+  } catch (e) {
+    if (
+      e instanceof DataPeps.Error &&
+      e.kind === DataPeps.ServerError.ResourceNotFound
+    ) {
+      console.log(
+        "Bob cannot delete a resource as he is not the resource owner"
+      );
+      errorOccurred = true;
+    } else throw e;
+  }
+  if (!errorOccurred) {
+    throw "ERROR: Bob could hard-delete the resource";
+  }
 
-    // Bob soft-deletes a resource
-    await bobSession.Resource.delete(resource.id, {soft: true});
-    console.log("Bob soft-deletes the resource");
+  // Bob soft-deletes (unlinks) a resource
+  await new DataPeps.ResourceAPI(bobSession).unlink(resource.id);
+  console.log("Bob soft-deletes the resource");
 
-    // Bob cannot get the resource anymore
-    errorOccurred = false;
-    bobResource = await bobSession.Resource.get(resource.id)
-        .catch(_ => {
-            console.log("Bob cannot get the resource");
-            errorOccurred = true;
-        });
-    if (!errorOccurred) {
-        throw "ERROR: Bob could get a soft-deleted resource";
-    }
+  // Bob cannot get the resource anymore
+  errorOccurred = false;
+  try {
+    bobResource = await new DataPeps.ResourceAPI(bobSession).get(resource.id);
+  } catch (e) {
+    if (
+      e instanceof DataPeps.Error &&
+      e.kind === DataPeps.ServerError.ResourceNotFound
+    ) {
+      console.log("Bob cannot get a resource as he has soft-deleted it");
+      errorOccurred = true;
+    } else throw e;
+  }
+  if (!errorOccurred) {
+    throw "ERROR: Bob could get a soft-deleted resource";
+  }
 
-    // Charlie can still get the resource
-    charlieResource = await charlieSession.Resource.get(resource.id);
+  // Charlie can still get the resource
+  charlieResource = await new DataPeps.ResourceAPI(charlieSession).get(
+    resource.id
+  );
 
-    // Alice, as the resource owner, hard-deletes the resource
-    await aliceSession.Resource.delete(resource.id);
+  // Alice, as the resource owner, hard-deletes the resource
+  await new DataPeps.ResourceAPI(aliceSession).delete(resource.id);
 
-    // Charlie cannot get the resource anymore
-    errorOccurred = false;
-    charlieResource = await charlieSession.Resource.get(resource.id)
-        .catch(_ => {
-            console.log("Charlie cannot get the resource");
-            errorOccurred = true;
-        });
-    if (!errorOccurred) {
-        throw "ERROR: Charlie could get a hard-deleted resource";
-    }
+  // Charlie cannot get the resource anymore
+  errorOccurred = false;
+  try {
+    charlieResource = await new DataPeps.ResourceAPI(charlieSession).get(
+      resource.id
+    );
+  } catch (e) {
+    if (
+      e instanceof DataPeps.Error &&
+      e.kind === DataPeps.ServerError.ResourceNotFound
+    ) {
+      console.log("Charlie cannot get a hard-deleted resource");
+      errorOccurred = true;
+    } else throw e;
+  }
+  if (!errorOccurred) {
+    throw "ERROR: Charlie could get a hard-deleted resource";
+  }
 
-    // Alice cannot get the resource anymore
-    errorOccurred = false;
-    aliceResource = await aliceSession.Resource.get(resource.id)
-        .catch(_ => {
-            console.log("Alice cannot get the resource");
-            errorOccurred = true;
-        });
-    if (!errorOccurred) {
-        throw "ERROR: Alice could get a hard-deleted resource";
-    }
-
-    // Identities logs out
-    aliceSession.close();
-    bobSession.close();
-    charlieSession.close();
+  // Alice cannot get the resource anymore
+  errorOccurred = false;
+  try {
+    aliceResource = await new DataPeps.ResourceAPI(aliceSession).get(
+      resource.id
+    );
+  } catch (e) {
+    if (
+      e instanceof DataPeps.Error &&
+      e.kind === DataPeps.ServerError.ResourceNotFound
+    ) {
+      console.log("Alice cannot get a hard-deleted resource");
+      errorOccurred = true;
+    } else throw e;
+  }
+  if (!errorOccurred) {
+    throw "ERROR: Alice could get a hard-deleted resource";
+  }
 }
 
-main();
+main().catch(e => console.log("An error occurred: ", e));
 ```
 </details>
 <br>

@@ -5,43 +5,34 @@ In this example Alice [logs in](session#session-establishment), [gets her public
     Show code
   </summary>
 
-```typescript
-var DataPeps = require("datapeps-sdk");
+```javascript
+const DataPeps = require("datapeps-sdk");
 
-global["TextEncoder"] = require('text-encoding').TextEncoder;                                                                                                                                                                                                                           
-global["TextDecoder"] = require('text-encoding').TextDecoder;                                                                                                                                                                                              
-global["XMLHttpRequest"] = require('xhr2');                                                                                                                                                                                                                                       
-global["WebSocket"] = require('ws');                                                                      
-global["btoa"] = require('btoa');
-global["atob"] = require('atob');
-
-process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
-
-DataPeps.configure("https://" + process.env.PEPSCRYPTO_HOST);
+global.fetch = require("node-fetch");
+global.Headers = global.fetch.Headers;
 
 function printPublicKey(publicKey) {
-    let publicKeyStr = Buffer.from(publicKey).toString('hex');
-    console.log("Alice's public key: " + publicKeyStr);
+  let publicKeyStr = Buffer.from(publicKey).toString("hex");
+  console.log("Alice's public key: " + publicKeyStr);
 }
 
 async function main() {
-    // Alice establishes a session
-    let aliceSession =
-        await DataPeps.login("aliceliddell@peps.test", "aliceP@ssw0rd");
-    // Alice gets her public key
-    let alicePublicKey = await aliceSession.getSessionPublicKey();
-    printPublicKey(alicePublicKey.box);
-    // Alice closes the session
-    await aliceSession.close();
-    // Alice tries to renew keys, but the exception occures,
-    // as Alice has closed the session
-    await aliceSession.renewKeys().catch(_ => {
-        console.log("Session is closed, so Alice cannot renew her keys");
-    })
+  // Alice establishes a session
+  let aliceSession = await DataPeps.Session.login("aliceliddell", "aliceP@ssw0rd");
+  // Alice gets her public key...
+  let alicePublicKey = await aliceSession.getSessionPublicKey();
+  // ...and prints it out
+  printPublicKey(alicePublicKey.box);
+  // Alice closes the session
+  await aliceSession.close();
+  // Alice tries to renew keys, but the exception occurs,
+  // because Alice has closed the session
+  await aliceSession.renewKeys().catch(_ => {
+    console.log("Session is closed, so Alice cannot renew her keys");
+  });
 }
 
-
-main();
+main().catch(e => console.log("An error occurred: ", e));
 ```
 </details>
 <br>
