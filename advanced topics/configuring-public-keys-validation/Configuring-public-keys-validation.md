@@ -1,4 +1,4 @@
-When a user fetches public keys from the DataPeps service the keys are validated as described [here](Session#verification-of-the-public-keys-validity). The client can configure the security model for public keys validation.
+When a user fetches public keys from the DataPeps service the keys are validated as described [here](identity#verification-of-the-public-keys-validity). The client can configure the security model for public keys validation.
 
 In particular the client can change the public keys trust policy ([TOFU](https://en.wikipedia.org/wiki/Trust_on_first_use) by default) and the local keys cache organization (in-memory cache by default).
 
@@ -6,7 +6,7 @@ In particular the client can change the public keys trust policy ([TOFU](https:/
 
 In DataPeps each [identity](Identity) has a chain of public keys associated with it. When an identity is created it has only one key in the chain. When identity [renews its keys](Identity#identitys-keys-renewal), the new public key is added to the chain. In this way every key in the chain has a version, the versions start from one. All the keys except the first are signed by the previous key, so they form a chain of trust.
 
-To validate a [fetched](Identity#public-keys-fetching) public key, the client traverses the chain of trust and verifies signatures validity. The trust policy that the client can [configure](#configuring-trust-policy) defines how the key with the version one is validated.
+To validate a [fetched](Identity#public-keys-fetching) public key, the client traverses the chain of trust and verifies signatures validity. The trust policy that the client can [configure](configuring-public-keys-validation#configuration-by-default) defines how the key with the version one is validated.
 
 ## Configuration by default
 
