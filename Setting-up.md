@@ -1,6 +1,6 @@
 To start working with DataPeps, you need to add DataPeps SDK to your project.
 
-## Using a package manager
+# Using a package manager
 
 The simplest way to get started, is to add DataPeps SDK, using your favourite package manager.
 
