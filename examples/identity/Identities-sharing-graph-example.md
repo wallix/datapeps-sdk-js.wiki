@@ -3,7 +3,7 @@ In this example we create the identities sharing graph as described in [Identity
 The following sharing graph is created:
 
 <p align="center">
-[[/images/concepts/identity/users_group.png]]
+[[./images/concepts/identity/users_group.png]]
 </p>
 
 <details>
