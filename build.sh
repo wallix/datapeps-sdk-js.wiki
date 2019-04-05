@@ -27,7 +27,7 @@ export_dir () {
     done   
 }
 
-rm build.md
+rm -f build.md
 PARENT=""
 grep '^[#*]' _Sidebar.md | while read line; do
     TITLE=`echo $line | sed 's/.*\[\[\(.*\)|.*\]\].*/\1/'`
