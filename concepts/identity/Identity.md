@@ -25,7 +25,7 @@ Each identity has an access group associated with it, which is a list of identit
 A sharing graph is a directed graph, in which nodes represent identities and edges represent [sharing](Identity#sharing-group)/[access](Identity#access-group) relations between them. <a name="anchor-accessible-identity">If there exists a path from an identity A to an identity B, then A has [access](#anchor-sharer-access) to B. Here's an example of such a graph:
 
 <p align="center">
-[[/images/concepts/identity/users_group.png]]
+[[images/concepts/identity/users_group.png]]
 </p>
 
 Such configuration of identities allows to share [resources](resource) between multiple identities in a simple way. In the example above Alice and Bob can establish E2EE communications with the _AliceFriends_ identity (Alice and Bob are _AliceFriends_ sharers). All the identities that can access _AliceFriends_ (i.e. Alice and Bob) and Charlie can establish communications with the _BobFriends_ identity (_AliceFriends_ and Charlie are _BobFriends_ sharers).
