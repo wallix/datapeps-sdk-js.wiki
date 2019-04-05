@@ -28,6 +28,7 @@ export_dir () {
 }
 
 rm -f build.md
+cat head.md >> build.md
 PARENT=""
 grep '^[#*]' _Sidebar.md | while read line; do
     TITLE=`echo $line | sed 's/.*\[\[\(.*\)|.*\]\].*/\1/'`
@@ -57,4 +58,4 @@ grep '^[#*]' _Sidebar.md | while read line; do
     echo
 done
 
-pandoc --filter pandoc-citeproc --template ../templates/eisvogel.latex --listings -N --toc -o build.pdf build.md
+pandoc --filter pandoc-citeproc --template ./templates/eisvogel.latex --listings -N --toc -o build.pdf build.md
